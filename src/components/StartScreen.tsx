@@ -46,7 +46,8 @@ export function StartScreen() {
   useEffect(() => {
     if (!open || choosing) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Enter') play();
+      // Enter na tlačidle (jazyk, Nová hra) ho stlačí — štart len mimo tlačidiel.
+      if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) play();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

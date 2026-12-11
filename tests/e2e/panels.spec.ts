@@ -366,3 +366,23 @@ test('úvodná obrazovka: voľba jazyka a štart hry', async ({ page }) => {
   await expect(page.getByTestId('map-view')).toHaveAttribute('data-ready', 'true');
   await expect(page.getByTestId('top-bar')).toContainText('Settlement');
 });
+
+test('úvodná obrazovka: klávesnica nerozbehne hru a Enter stlačí zameraté tlačidlo', async ({
+  page,
+}) => {
+  await page.goto('/?seed=7');
+  const screen = page.getByTestId('start-screen');
+  await expect(screen).toBeVisible();
+  // Medzerník a rýchlosti nesmú spustiť hru za úvodnou obrazovkou.
+  // (Mimo tlačidiel — medzerník na zameranom tlačidle Štart ho stlačí.)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Space');
+  await page.keyboard.press('3');
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('day')).toHaveText('0');
+  // Enter na „Nová hra“ otvorí výber obťažnosti, nie štart.
+  await page.getByTestId('start-new').focus();
+  await page.keyboard.press('Enter');
+  await expect(screen).toBeVisible();
+  await expect(page.getByTestId('start-difficulty-normal')).toBeVisible();
+});

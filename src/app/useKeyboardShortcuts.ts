@@ -17,6 +17,8 @@ export function useKeyboardShortcuts(): void {
       }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Úvodná obrazovka: hra za ňou stojí, skratky ju nesmú rozbehnúť.
+      if (useUiStore.getState().startScreen) return;
       if (e.key === 'Escape') {
         useUiStore.getState().cancel();
       } else if (e.key === ' ') {
