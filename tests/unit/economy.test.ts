@@ -157,6 +157,38 @@ describe('ekonomika (test B)', () => {
     expect(economy.dailyConsumption.food).toBe(2 + 2.5);
   });
 
+  it('údržbu platia len budovy v prevádzke — nie vypnuté, poškodené ani nepripojené', () => {
+    const engine = createTestCity({ terrain: fertileRow, population: 10, money: 100 });
+    const active = build(engine, 'farm', { x: 3, y: 3 });
+    const paused = build(engine, 'farm', { x: 5, y: 3 });
+    const burnt = build(engine, 'farm', { x: 7, y: 3 });
+    // y = 5 nesusedí s cestou na y = 2.
+    const roadless = build(engine, 'farm', { x: 3, y: 5 });
+    expect(
+      engine.execute({ type: 'SET_BUILDING_ENABLED', instanceId: paused, enabled: false }),
+    ).toEqual({ success: true });
+    const state = structuredClone(engine.getState());
+    state.events.active.push({
+      eventId: 'fire',
+      daysLeft: 5,
+      effect: { type: 'disable_building', buildingId: burnt },
+    });
+
+    const analysis = analyzeCity(state, testData);
+    const operating = def('warehouse').maintenanceCost + def('farm').maintenanceCost;
+    expect(analysis.maintenanceTotal).toBeCloseTo(operating);
+    expect(analysis.statuses.get(active)!.maintenance).toBe(def('farm').maintenanceCost);
+    for (const id of [paused, burnt, roadless]) {
+      expect(analysis.statuses.get(id)!.maintenance).toBe(0);
+    }
+
+    engine.tick();
+    // Bez požiaru platí aj tretia farma; vypnutá a nepripojená stále nie.
+    expect(engine.getState().city.economy.dailyExpenses).toBeCloseTo(
+      operating + def('farm').maintenanceCost,
+    );
+  });
+
   it('bez peňazí na údržbu budovy bežia na 50 %, pokladnica neklesne pod nulu', () => {
     const engine = createTestCity({
       terrain: fertileRow,

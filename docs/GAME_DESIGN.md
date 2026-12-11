@@ -82,6 +82,8 @@ Konkrétne čísla sú v `docs/BALANCING.md`.
 - **Cesty** sú hlinené chodníky, po Kamenárstve dláždené.
 - **Pozastavenie budovy** (`SET_BUILDING_ENABLED`): pozastavená budova nezamestnáva, nevyrába ani
   nespotrebúva — napr. dielňa, keď je nástrojov dosť (inak by minula všetok kameň).
+- **Údržbu platia len budovy v prevádzke** — pozastavená, poškodená (požiar) ani nepripojená
+  budova nič nerobí, takže ani nestojí peniaze ani neznižuje podiel financovania ostatných.
 - **Plynulý rast populácie:** denne 0,3 + 0,5 % populácie, zlomky sa sčítavajú v
   `population.growthProgress`.
 

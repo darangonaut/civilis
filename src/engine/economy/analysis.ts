@@ -86,6 +86,13 @@ export function analyzeCity(state: Readonly<GameState>, data: GameData): CityAna
   const connectedIds = computeConnectedBuildings(state, data, roadNetwork);
   const statuses = new Map<string, BuildingStatus>();
 
+  // Budovy dočasne mimo prevádzky po udalosti (požiar).
+  const damaged = new Set(
+    (state.events?.active ?? []).flatMap((e) =>
+      e.effect.type === 'disable_building' ? [e.effect.buildingId] : [],
+    ),
+  );
+
   // 1. Pripojenie a kapacity z pripojených budov.
   let housingCapacity = 0;
   let storageCapacity = balance.baseStorageCapacity;
@@ -99,7 +106,10 @@ export function analyzeCity(state: Readonly<GameState>, data: GameData): CityAna
       housingCapacity += definition.housingCapacity;
       storageCapacity += definition.storageCapacity;
     }
-    maintenanceBase += definition.maintenanceCost;
+    // Údržbu platia len budovy v prevádzke — vypnutá, poškodená ani nepripojená budova
+    // nepracuje (nezamestnáva, nevyrába, nespotrebúva), takže ani nestojí peniaze.
+    const operating = building.enabled && !damaged.has(building.id) && connected;
+    if (operating) maintenanceBase += definition.maintenanceCost;
     statuses.set(building.id, {
       instanceId: building.id,
       connected,
@@ -109,7 +119,7 @@ export function analyzeCity(state: Readonly<GameState>, data: GameData): CityAna
       consumed: {},
       produced: {},
       moneyIncome: 0,
-      maintenance: definition.maintenanceCost,
+      maintenance: operating ? definition.maintenanceCost : 0,
       problems: [],
     });
   }
@@ -125,12 +135,6 @@ export function analyzeCity(state: Readonly<GameState>, data: GameData): CityAna
     maintenanceTotal > 0 ? Math.min(1, Math.max(0, economy.money) / maintenanceTotal) : 1;
 
   const ordered = [...state.city.buildings].sort(byPriority);
-  // Budovy dočasne mimo prevádzky po udalosti (požiar).
-  const damaged = new Set(
-    (state.events?.active ?? []).flatMap((e) =>
-      e.effect.type === 'disable_building' ? [e.effect.buildingId] : [],
-    ),
-  );
 
   // 2. Pridelenie pracovníkov podľa priority.
   const workforce = Math.floor(state.city.population.total * balance.workforceShare);
@@ -157,7 +161,7 @@ export function analyzeCity(state: Readonly<GameState>, data: GameData): CityAna
     const base = data.buildingsById.get(building.definitionId);
     if (!status || !base) continue;
     const definition = effectiveDefinition(base, building.level);
-    status.maintenance = definition.maintenanceCost * maintenanceFactor;
+    status.maintenance *= maintenanceFactor;
 
     if (!building.enabled) {
       status.problems.push({ code: 'disabled' });

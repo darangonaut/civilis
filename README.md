@@ -40,7 +40,7 @@ Na úvodnej obrazovke si vyber jazyk a stlač **Štart** (alebo **Pokračovať**
 3. **Nástroje a kameň.** Výrobné budovy spotrebúvajú nástroje (dielňa), cesty a lepšie budovy kameň.
 4. **Výskum.** Škola produkuje vedomosti. V paneli Výskum je strom technológií každej éry; technológie
    môžeš zaradiť do poradia a po dokončení jednej sa automaticky začne ďalšia.
-5. **Peniaze.** Budovy stoja údržbu, trhovisko prináša príjem. Bez peňazí budovy bežia na polovicu.
+5. **Peniaze.** Budovy v prevádzke stoja údržbu (vypnuté, poškodené a nepripojené nie), trhovisko prináša príjem. Bez peňazí budovy bežia na polovicu.
 6. **Lepšie domy.** Dom má 10 úrovní — od jednoduchého domu po arkológiu. Dá sa vylepšovať postupne, alebo
    lepší dom postaviť rovno z doku, keď máš potrebnú technológiu (cena zahŕňa všetky vylepšenia).
    Vyššie úrovne potrebujú služby v dosahu: vodu, školu, kultúru, nemocnicu.
