@@ -422,6 +422,8 @@ export const en: Record<keyof typeof sk, string> = {
   'colony.inherited': 'Inherited from previous cities',
   'colony.saveSlot': 'Your current city will be saved to {slot}.',
   'colony.noSlot': 'All slots are taken — save the city first if you want to come back to it.',
+  'colony.confirmNoSlot':
+    'All slots are taken, so the current city will not be saved and cannot be loaded after launch. Launch anyway?',
   'colony.launch': 'Launch',
   'colony.cancel': 'Cancel',
   'colony.block.not_finished': 'Complete all milestones first.',

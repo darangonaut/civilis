@@ -14,9 +14,14 @@ export async function freeSlotForColony(): Promise<SlotId | null> {
 
 /**
  * Vyšle kolonizačnú loď: uloží terajšie mesto (ak je voľná pozícia) a založí nové mesto
- * na ďalšej planéte ságy so zdedenými výhodami. Vráti false, ak loď ešte nemôže odletieť.
+ * na ďalšej planéte ságy so zdedenými výhodami. Keď sú všetky pozície obsadené, mesto by sa
+ * stratilo — hráč to musí potvrdiť (`confirmNoSlot`). Vráti false, ak loď ešte nemôže
+ * odletieť, uloženie zlyhalo alebo hráč odlet zrušil.
  */
-export async function launchColony(legacyId: string): Promise<boolean> {
+export async function launchColony(
+  legacyId: string,
+  confirmNoSlot: () => boolean = () => window.confirm(t('colony.confirmNoSlot')),
+): Promise<boolean> {
   const state = controller.state;
   const planet = nextPlanet(state, gameData);
   if (!planet || colonyLaunchBlock(state, gameData) !== null) return false;
@@ -24,7 +29,10 @@ export async function launchColony(legacyId: string): Promise<boolean> {
   if (state.colony.legacyIds.includes(legacyId)) return false;
 
   const slot = await freeSlotForColony();
-  if (slot) await saveToSlot(slot);
+  if (slot) {
+    // Nepodarené uloženie (hláška sa už ukázala) — bez zálohy mesto neopúšťame.
+    if (!(await saveToSlot(slot))) return false;
+  } else if (!confirmNoSlot()) return false;
 
   const colonyState = createFreshGame(randomSeed(), state.difficulty, planet, {
     generation: state.colony.generation + 1,

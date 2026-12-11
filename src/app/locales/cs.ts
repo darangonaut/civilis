@@ -422,6 +422,8 @@ export const cs: Record<keyof typeof sk, string> = {
   'colony.inherited': 'Zděděno z předchozích měst',
   'colony.saveSlot': 'Současné město se uloží do pozice {slot}.',
   'colony.noSlot': 'Všechny pozice jsou obsazené — pokud se chceš k městu vrátit, nejprve ho ulož.',
+  'colony.confirmNoSlot':
+    'Všechny pozice jsou obsazené, současné město se neuloží a po odletu ho už nenačteš. Vyslat loď i tak?',
   'colony.launch': 'Vyslat loď',
   'colony.cancel': 'Zrušit',
   'colony.block.not_finished': 'Nejprve dokonči všechny milníky.',

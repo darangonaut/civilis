@@ -423,6 +423,8 @@ export const sk = {
   'colony.inherited': 'Zdedené z predošlých miest',
   'colony.saveSlot': 'Terajšie mesto sa uloží do pozície {slot}.',
   'colony.noSlot': 'Všetky pozície sú obsadené — ak sa chceš k mestu vrátiť, najprv ho ulož.',
+  'colony.confirmNoSlot':
+    'Všetky pozície sú obsadené, terajšie mesto sa neuloží a po odlete ho už nenačítaš. Vyslať loď aj tak?',
   'colony.launch': 'Vyslať loď',
   'colony.cancel': 'Zrušiť',
   'colony.block.not_finished': 'Najprv dokonči všetky míľniky.',
