@@ -53,7 +53,7 @@ Na úvodnej obrazovke si vyber jazyk a stlač **Štart** (alebo **Pokračovať**
 
 Stavať sa dá aj ťahaním: cesta sa natiahne ako čiara, ostatné budovy vyplnia obdĺžnik. Susedné farmy
 (aj drevorubači, lomy, bane) tvoria blok, ktorý stačí napojiť na cestu v jednom bode. Zbúranie vráti
-polovicu surovín. Tlačidlo koša vpravo dole zapne búranie — ťahaním vyberieš obdĺžnik, viac budov
+polovicu surovín (na ľahkej obťažnosti tri štvrtiny, na ťažkej štvrtinu). Tlačidlo koša vpravo dole zapne búranie — ťahaním vyberieš obdĺžnik, viac budov
 naraz sa zbúra po potvrdení.
 
 Budova s problémom má nad sebou značku so symbolom (cesta, pracovníci, surovina, peniaze, plný sklad);
