@@ -1,8 +1,7 @@
 import { dataForPlanet, setActivePlanet } from '@/data';
 import { createNewGame } from '@/engine';
-import { AUTOSAVE_SLOT_ID } from '@/persistence/db';
+import { AutosaveGuard, restoreAutosave } from '@/persistence/autosave';
 import { SaveService } from '@/persistence/saveService';
-import { takeUnloadSnapshot } from '@/persistence/unloadSnapshot';
 import {
   PLANET_IDS,
   type ColonyState,
@@ -60,6 +59,9 @@ export const controller = new GameController(
 
 export const saveService = new SaveService(dataForPlanet('earth'));
 
+/** Bráni staršej karte prepísať novší postup z inej karty v automatickom uložení. */
+export const autosaveGuard = new AutosaveGuard();
+
 export type InitResult = 'new' | 'restored' | 'restore_failed';
 
 /**
@@ -67,16 +69,12 @@ export type InitResult = 'new' | 'restored' | 'restore_failed';
  * Parameter `?seed=N` alebo `?new` vždy založí novú hru.
  */
 export async function initializeGame(): Promise<InitResult> {
-  if (seedFromUrl() !== null || params.has('new') || params.has('planet')) return 'new';
+  if (seedFromUrl() !== null || params.has('new') || params.has('planet')) {
+    autosaveGuard.claim();
+    return 'new';
+  }
   try {
-    const snapshot = takeUnloadSnapshot();
-    if (snapshot !== null) {
-      const state = saveService.importJson(snapshot);
-      await saveService.save(AUTOSAVE_SLOT_ID, state, new Date().toISOString());
-      controller.load(applyUrlOverrides(state));
-      return 'restored';
-    }
-    const saved = await saveService.load(AUTOSAVE_SLOT_ID);
+    const saved = await restoreAutosave(saveService, autosaveGuard, new Date().toISOString());
     if (!saved) return 'new';
     controller.load(applyUrlOverrides(saved));
     return 'restored';

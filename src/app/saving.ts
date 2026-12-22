@@ -1,10 +1,10 @@
 import { AUTOSAVE_SLOT_ID, MANUAL_SLOT_IDS, type SlotId } from '@/persistence/db';
 import { SaveError } from '@/persistence/migrations';
-import { writeUnloadSnapshot } from '@/persistence/unloadSnapshot';
+import { saveAutosave, saveUnloadSnapshot } from '@/persistence/autosave';
 import { gameData } from '@/data';
 import { useUiStore } from '@/stores/uiStore';
 import type { DifficultyId, GameState } from '@/types';
-import { controller, createFreshGame, saveService } from './game';
+import { autosaveGuard, controller, createFreshGame, saveService } from './game';
 import { t, type TranslationKey } from './i18n';
 
 /** Automatické uloženie každých 30 herných dní (špecifikácia 8). */
@@ -29,8 +29,14 @@ export function saveErrorMessage(error: unknown): string {
 export async function saveToSlot(slotId: SlotId): Promise<boolean> {
   const ui = useUiStore.getState();
   try {
-    await enqueue(() => saveService.save(slotId, controller.serialize(), new Date().toISOString()));
-    if (slotId !== AUTOSAVE_SLOT_ID) {
+    const now = new Date().toISOString();
+    if (slotId === AUTOSAVE_SLOT_ID) {
+      const written = await enqueue(() =>
+        saveAutosave(saveService, autosaveGuard, controller.serialize(), now),
+      );
+      if (!written) return false;
+    } else {
+      await enqueue(() => saveService.save(slotId, controller.serialize(), now));
       lastManualSlot = slotId;
       ui.showNotice(t('save.saved', { slot: slotLabel(slotId) }), 'success');
     }
@@ -53,6 +59,8 @@ export function autosave(): Promise<boolean> {
 
 function applyLoadedState(state: GameState, message: string): void {
   controller.load(state);
+  // Úmyselná voľba hráča: ďalšie automatické uloženie prepíše aj „novší“ postup inej karty.
+  autosaveGuard.claim();
   const ui = useUiStore.getState();
   ui.selectInstance(null);
   ui.setBuildMode(null);
@@ -131,7 +139,12 @@ export function installAutosave(): () => void {
   };
   const onPageHide = () => {
     // Synchronná záloha — async zápis do IndexedDB by sa pri zatváraní nemusel dokončiť.
-    writeUnloadSnapshot(saveService.exportJson(controller.serialize(), new Date().toISOString()));
+    saveUnloadSnapshot(
+      saveService,
+      autosaveGuard,
+      controller.serialize(),
+      new Date().toISOString(),
+    );
     void autosave();
   };
   document.addEventListener('visibilitychange', onHide);
